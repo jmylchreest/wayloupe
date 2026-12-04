@@ -2,9 +2,9 @@
 
 Wayloupe is a screen magnifier for Wayland, built for Niri. The lens follows your pointer. You can resize it, change its shape, or dim the rest of the screen with a spotlight. Freeze the display to inspect a frame, or switch to fullscreen to look around one output.
 
-[![Wayloupe’s spotlight around a rectangular lens](docs/demo/07-spotlight.png)](docs/demo/wayloupe-demo.mp4)
+https://github.com/user-attachments/assets/8782f65c-7079-48f4-b316-a4d2c0500e7e
 
-[Watch the demo](docs/demo/wayloupe-demo.mp4) · [Browse the screenshots](docs/demo/chapters.md)
+[Download the MP4](docs/demo/wayloupe-demo.mp4) · [Browse the screenshots](docs/demo/chapters.md)
 
 ## Try it
 
