@@ -1,0 +1,13 @@
+[workspace]
+members = ["crates/wayloupe"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.100"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+strip = "symbols"

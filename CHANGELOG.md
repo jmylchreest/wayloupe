@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.1.0
+
+### Added
+
+- Animated live lens and fullscreen inspection modes for Niri.
+- Freeze, one-shot capture for Niri 26.04, and PNG export.
+- Isolated Niri integration tests and rendering geometry tests.
+- Optional KDL settings with CLI overrides and a configurable corner zoom indicator.
+- Relative zoom controls with a 0.5× default step and a reset command that closes the magnifier.
+- Pointer navigation within a frozen snapshot and right-click dismissal of one-shot inspection.
+- Start a live session paused and resume with the same freeze toggle.
+- Toggle a spotlight around the magnifier lens or fullscreen pointer.
+- Resize the lens and switch between round, square, horizontal, and vertical shapes.
+- Freeze the full visible output during lens inspection and feather the spotlight at the lens outline.
+- Preserve magnification and keep the lens visible when changing its diameter.
+- Keep the lens and spotlight centered on the pointer when they cross an output edge.
+- Reduce release binary size and avoid distance calculations outside the spotlight feather.

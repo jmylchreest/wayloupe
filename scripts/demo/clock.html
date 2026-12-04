@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wayloupe demo clock</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #ecf1f4; color: #192a3a; font: 18px system-ui, sans-serif; }
+  main { padding: 44px 64px; border: 1px solid #aac1cc; border-radius: 20px; background: white; }
+  h1 { font-size: 24px; margin: 0 0 12px; }
+  output { display: block; text-align: center; font: 48px ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  p { margin-bottom: 0; }
+</style>
+<main>
+  <h1>Live clock</h1>
+  <output id="clock"></output>
+  <p>Hold the frame, then resume and watch the clock catch up.</p>
+</main>
+<script>
+  const clock = document.querySelector('#clock');
+  const start = performance.now();
+  function tick(now) {
+    clock.value = ((now - start) / 1000).toFixed(3).padStart(6, '0') + ' s';
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+</script>
+</html>

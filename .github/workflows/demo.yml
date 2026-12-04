@@ -1,0 +1,36 @@
+name: Demo media
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: Record an MP4 alongside the cropped screenshots
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build recorder image
+        run: docker build --file scripts/demo/Dockerfile --tag wayloupe-demo .
+      - name: Capture demo media
+        env:
+          RECORD_VIDEO: ${{ inputs.video }}
+        run: |
+          mkdir -p demo-output
+          args=()
+          if [[ "$RECORD_VIDEO" == true ]]; then args+=(--video); fi
+          docker run --rm --network=none --shm-size=256m \
+            --user "$(id -u):$(id -g)" --volume "$PWD/demo-output:/output" \
+            wayloupe-demo "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wayloupe-demo
+          path: demo-output/
+          if-no-files-found: error

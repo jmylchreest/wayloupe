@@ -1,0 +1,12 @@
+hotkey-overlay { skip-at-startup; }
+layout {
+    background-color "#233142"
+    gaps 36
+    default-column-width { proportion 0.62; }
+    focus-ring { off; }
+}
+overview { backdrop-color "#233142"; }
+layer-rule {
+    match namespace="^wayloupe$"
+    block-out-from "screen-capture" kind="hide"
+}
