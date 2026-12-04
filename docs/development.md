@@ -49,3 +49,17 @@ select different binaries. The script starts a private desktop and accepts
 The shared nested desktop and FFmpeg helpers live in `scripts/demo/desktop.sh`.
 The Wayloupe-specific application launches and feature sequence live in
 `scripts/record-demo.sh`.
+
+## Publish a binary release
+
+Push a version tag such as `v0.1.0` that matches the version in
+`crates/wayloupe/Cargo.toml`. The **Binary release** workflow checks out the
+tag, runs the Rust tests, and publishes a Linux x86-64 archive and SHA-256
+checksum to GitHub Releases.
+
+To build and publish an existing tag, run **Binary release** from the Actions
+tab and enter the tag, or run:
+
+```sh
+gh workflow run release.yml --ref main -f tag=v0.1.0
+```

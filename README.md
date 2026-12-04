@@ -8,7 +8,7 @@ https://github.com/user-attachments/assets/8782f65c-7079-48f4-b316-a4d2c0500e7e
 
 ## Try it
 
-With Rustup installed, run this from a checkout:
+Download the Linux x86-64 binary from [GitHub Releases](https://github.com/jmylchreest/wayloupe/releases), or install from a checkout with Rustup:
 
 ```sh
 cargo install --locked --path crates/wayloupe
