@@ -13,6 +13,10 @@ on:
         type: boolean
         default: false
     secrets:
+      AUR_USERNAME:
+        required: false
+      AUR_EMAIL:
+        required: false
       AUR_KEY:
         required: false
   workflow_dispatch:
@@ -130,6 +134,8 @@ jobs:
           path: aur-ready
       - name: Publish and verify remote commit
         env:
+          AUR_USERNAME: ${{ secrets.AUR_USERNAME }}
+          AUR_EMAIL: ${{ secrets.AUR_EMAIL }}
           AUR_KEY: ${{ secrets.AUR_KEY }}
           TAG: ${{ inputs.tag }}
           PACKAGE: ${{ matrix.package }}

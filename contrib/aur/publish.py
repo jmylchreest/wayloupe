@@ -160,7 +160,9 @@ def publish_package(package, version, staged, remote, env):
             (repo / ".SRCINFO").write_text(srcinfo)
             (repo / "LICENSE").write_bytes(license_file.read_bytes())
             run("git", "add", "PKGBUILD", ".SRCINFO", "LICENSE", cwd=repo, env=env)
-            run("git", "-c", "user.name=jmylchreest", "-c", "user.email=jmylchreest@gmail.com",
+            author = env.get("AUR_USERNAME") or "jmylchreest"
+            email = env.get("AUR_EMAIL") or "912349+jmylchreest@users.noreply.github.com"
+            run("git", "-c", f"user.name={author}", "-c", f"user.email={email}",
                 "-c", "commit.gpgsign=false", "commit", "-m", f"release: v{version}", cwd=repo, env=env)
         commit = run("git", "rev-parse", "HEAD", cwd=repo, env=env)
         if not unchanged or "refs/heads/master" not in refs:

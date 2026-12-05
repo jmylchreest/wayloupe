@@ -64,7 +64,8 @@ x86-64 archive with its SHA-256 checksum on GitHub Releases. **Publish AUR**
 then verifies those assets, renders the two package recipes, generates
 `.SRCINFO`, and pushes changed files to each package’s AUR Git repository.
 Configure the GitHub Actions secret `AUR_KEY` with an SSH private key for
-the AUR maintainer account. The publisher uses the pinned Arch SSH host key.
+the AUR maintainer account. Set `AUR_USERNAME` and `AUR_EMAIL` to choose the
+public Git commit author. The publisher uses the pinned Arch SSH host key.
 
 ### Validate or retry AUR publication
 
