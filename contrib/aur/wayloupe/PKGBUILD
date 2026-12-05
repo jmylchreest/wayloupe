@@ -1,5 +1,5 @@
 pkgname=wayloupe
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='A Wayland screen magnifier with lens and fullscreen modes (release binary)'
 arch=('x86_64')
@@ -9,7 +9,7 @@ depends=('glibc' 'libgcc')
 options=('!strip' '!debug')
 _archive="wayloupe-v${pkgver}-x86_64-unknown-linux-gnu"
 source=("$url/releases/download/v$pkgver/$_archive.tar.gz" LICENSE)
-sha256sums=('28f313b1c216a0e264468a1f6a308aed911f90dcbdd09895996f0247e05aed8b' 'da106d17d8b5f2bf746fc85325502fbb2f5d71698448dbfbeab28dfaa9c129eb')
+sha256sums=('41ec296cdfa3677abdfe9f3a85324596a171160bff6ee14cdd814ec08b567fe9' 'da106d17d8b5f2bf746fc85325502fbb2f5d71698448dbfbeab28dfaa9c129eb')
 
 package() {
     cd "$srcdir/$_archive"
