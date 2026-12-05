@@ -7,6 +7,7 @@ mod zoom;
 
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
+#[cfg(test)]
 use render::Mode;
 use std::{
     io::{BufRead, BufReader, Read, Write},
@@ -17,7 +18,7 @@ use std::{
 };
 
 #[derive(Parser)]
-#[command(about = "A local screen magnifier for Niri")]
+#[command(about = "A local screen magnifier for Wayland")]
 pub struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -27,6 +28,13 @@ pub struct Cli {
 enum Switch {
     On,
     Off,
+}
+
+#[derive(Clone, Copy, clap::ValueEnum)]
+enum ModeAction {
+    Lens,
+    Fullscreen,
+    Toggle,
 }
 
 #[derive(Subcommand)]
@@ -52,7 +60,7 @@ enum Command {
     /// Pause or resume the current capture
     Freeze,
     /// Switch between lens and fullscreen
-    Mode { mode: Mode },
+    Mode { mode: ModeAction },
     /// Adjust magnification with in [STEP], out [STEP], set FACTOR, or reset
     Zoom {
         #[arg(value_name = "ACTION_OR_FACTOR")]
@@ -107,10 +115,12 @@ pub fn run(cli: Cli) -> Result<()> {
             Some(Switch::Off) => "spotlight off",
         }
         .into(),
-        Command::Mode { mode: Mode::Lens } => "lens".into(),
-        Command::Mode {
-            mode: Mode::Fullscreen,
-        } => "fullscreen".into(),
+        Command::Mode { mode } => match mode {
+            ModeAction::Lens => "lens",
+            ModeAction::Fullscreen => "fullscreen",
+            ModeAction::Toggle => "mode toggle",
+        }
+        .into(),
         Command::Zoom { action, amount } => {
             let arguments =
                 amount.map_or_else(|| action.clone(), |amount| format!("{action} {amount}"));
@@ -214,7 +224,7 @@ mod settings_contract {
         assert!(matches!(result.mode, Mode::Lens));
         assert_eq!(result.zoom, 2.0);
         assert_eq!(result.indicator, settings::Corner::Off);
-        assert!(result.frozen);
+        assert_eq!(result.live, Some(false));
         assert_eq!(result.lens_size, 320);
         assert_eq!(result.lens_shape, lens::Shape::Vertical);
     }

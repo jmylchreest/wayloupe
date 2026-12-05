@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+## 0.1.1
+
+### Added
+
+- MIT license for Wayloupe.
+- Signed release commands and automated AUR publication with a dry-run option.
+- Arch Linux package recipes for the x86-64 release binary and upstream git builds.
+- Switch between lens and fullscreen with `wayloupe mode toggle`.
+
+### Changed
+
+- Select live capture when the running compositor supports it and fall back to a frozen snapshot. Explicit capture settings take precedence.
+
 ## 0.1.0
 
 ### Added

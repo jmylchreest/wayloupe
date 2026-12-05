@@ -93,3 +93,11 @@ jobs:
           sha256sum --check "$archive.sha256"
           gh release create "$TAG" "$archive" "$archive.sha256" \
             --verify-tag --title "Wayloupe $TAG" --generate-notes
+
+  aur:
+    needs: publish
+    uses: ./.github/workflows/aur.yml
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+    secrets:
+      AUR_KEY: ${{ secrets.AUR_KEY }}

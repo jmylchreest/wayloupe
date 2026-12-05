@@ -465,7 +465,9 @@ fn check_view(live: bool) {
     let mut command = session.magnifier();
     command.args(["start", "--indicator", "top-right"]);
     if live {
-        command.args(["--overlay-hidden", "--start-paused"]);
+        command.arg("--start-paused");
+    } else {
+        command.arg("--frozen");
     }
     let mut process = Process(command.stderr(log).spawn().unwrap());
 
@@ -477,7 +479,7 @@ fn check_view(live: bool) {
     assert_eq!(&lens[center..center + 4], &[0x28, 0x6c, 0xaa, 255]);
 
     check_lens_geometry(&session, &mut process);
-    session.control(&["mode", "fullscreen"]);
+    session.control(&["mode", "toggle"]);
     let (info, fullscreen) = session.screenshot(&root.join("fullscreen.png"), &mut process);
     assert!(info.width > 384 && info.height > 384);
     assert!(
@@ -487,6 +489,10 @@ fn check_view(live: bool) {
             .iter()
             .all(|pixel| *pixel == [0x28, 0x6c, 0xaa, 255])
     );
+    session.control(&["mode", "toggle"]);
+    let (restored, _) = session.screenshot(&root.join("restored-lens.png"), &mut process);
+    assert_eq!((restored.width, restored.height), (384, 384));
+    session.control(&["mode", "fullscreen"]);
     check_indicator(&session, info.width, info.height);
     if live {
         // Change the actual scene under the frozen overlay, then resume capture.

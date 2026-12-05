@@ -1,0 +1,8 @@
+publish = false
+tag-name = "v{{version}}"
+tag-message = "chore: release v{{version}}"
+pre-release-commit-message = "chore: release v{{version}}"
+sign-commit = true
+sign-tag = true
+allow-branch = ["main"]
+pre-release-hook = ["bash", "-ec", "cargo fmt --all --check && cargo clippy --workspace --all-targets --locked -- -D warnings && cargo test --workspace --locked"]

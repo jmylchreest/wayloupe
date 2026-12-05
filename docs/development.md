@@ -50,16 +50,37 @@ The shared nested desktop and FFmpeg helpers live in `scripts/demo/desktop.sh`.
 The Wayloupe-specific application launches and feature sequence live in
 `scripts/record-demo.sh`.
 
-## Publish a binary release
+## Release Wayloupe
 
-Push a version tag such as `v0.1.0` that matches the version in
-`crates/wayloupe/Cargo.toml`. The **Binary release** workflow checks out the
-tag, runs the Rust tests, and publishes a Linux x86-64 archive and SHA-256
-checksum to GitHub Releases.
+With `just`, `cargo-release`, and Git signing configured, preview the next
+patch with `just release-patch`. From a clean `main`, run
+`just release-patch push` to bump the crate version, check formatting, lint and
+test, then create and push the signed release commit and tag. Use
+`release-minor`, `release-major`, or `just release 1.2.3` for other stable
+versions. The same `push` argument applies to each.
 
-To build and publish an existing tag, run **Binary release** from the Actions
-tab and enter the tag, or run:
+The **Binary release** workflow builds the tagged code and publishes the Linux
+x86-64 archive with its SHA-256 checksum on GitHub Releases. **Publish AUR**
+then verifies those assets, renders the two package recipes, generates
+`.SRCINFO`, and pushes changed files to each package’s AUR Git repository.
+Configure the GitHub Actions secret `AUR_KEY` with an SSH private key for
+the AUR maintainer account. The publisher uses the pinned Arch SSH host key.
+
+### Validate or retry AUR publication
+
+Run **Publish AUR** on `main` for an existing stable release. It defaults to a
+dry run. For example, to validate the first release:
 
 ```sh
-gh workflow run release.yml --ref main -f tag=v0.1.0
+gh workflow run aur.yml --ref main -f tag=v0.1.0 -F dry_run=true
 ```
+
+For a live retry, set `dry_run=false`. Set `package=wayloupe` or
+`package=wayloupe-git` to retry one package. Publishing the git recipe
+requires the latest stable release. Each push verifies the remote commit
+and preserves existing AUR history.
+
+The publisher reads the packaging and license from the release tag. For
+`v0.1.0`, which predates both files, dispatch from `main` to supply them.
+The checksum is taken from the verified archive at publication time. The
+git package calculates its version when built.

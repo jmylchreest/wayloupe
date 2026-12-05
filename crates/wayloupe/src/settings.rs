@@ -37,7 +37,7 @@ pub struct StartOptions {
     /// Capture once using wlr-screencopy, then show the frozen view
     #[arg(long)]
     frozen: bool,
-    /// Enable live capture with the Niri overlay-hide rule already in place
+    /// Require live capture with the overlay excluded from screen capture
     #[arg(long, conflicts_with = "frozen")]
     overlay_hidden: bool,
     /// Hold the first live frame until the freeze command resumes capture
@@ -52,7 +52,7 @@ pub struct Options {
     pub indicator: Corner,
     pub lens_size: u32,
     pub lens_shape: Shape,
-    pub frozen: bool,
+    pub live: Option<bool>,
     pub start_paused: bool,
 }
 
@@ -65,7 +65,7 @@ impl Default for Options {
             indicator: Corner::Off,
             lens_size: lens::DEFAULT_SIZE,
             lens_shape: Shape::Round,
-            frozen: true,
+            live: None,
             start_paused: false,
         }
     }
@@ -98,8 +98,8 @@ impl StartOptions {
         };
         let options = self.resolve(config);
         ensure!(
-            !options.start_paused || !options.frozen,
-            "--start-paused requires live capture; use --overlay-hidden with the Niri hide rule"
+            !options.start_paused || options.live != Some(false),
+            "--start-paused requires live capture; remove live #false from the configuration"
         );
         Ok(options)
     }
@@ -112,7 +112,7 @@ impl StartOptions {
         config.lens_size = self.lens_size.unwrap_or(config.lens_size);
         config.lens_shape = self.lens_shape.unwrap_or(config.lens_shape);
         if self.frozen || self.overlay_hidden {
-            config.frozen = self.frozen;
+            config.live = Some(self.overlay_hidden);
         }
         config.start_paused = self.start_paused;
         config
@@ -172,7 +172,7 @@ impl Options {
                         Corner::from_str(string()?, false).map_err(anyhow::Error::msg)?
                 }
                 "live" => {
-                    config.frozen = !value.as_bool().context("live requires #true or #false")?
+                    config.live = Some(value.as_bool().context("live requires #true or #false")?)
                 }
                 _ => bail!("unknown setting {name}"),
             }

@@ -9,9 +9,24 @@ cargo install --locked --path crates/wayloupe
 wayloupe start --indicator top-right
 ```
 
-With no configuration or live flag, Wayloupe captures the first advertised output once and opens the frozen lens. This works with Niri 26.04. The whole output stays visually frozen while you move the pointer to explore it in lens or fullscreen mode. The snapshot takes pointer input on that output while you inspect it. Right-click, use `wayloupe stop` from another terminal, or press Ctrl+C in the starting terminal to dismiss it.
+By default, Wayloupe selects live capture when the running compositor advertises output and cursor capture through `ext-image-copy-capture-v1` and exposes a pointer. Otherwise, it uses `wlr-screencopy` to capture the first advertised output once. Right-click, run `wayloupe stop`, or press Ctrl+C in the starting terminal to dismiss the snapshot.
 
-### Make live capture the default in Niri
+### Compositor compatibility
+
+Wayloupe needs Wayland shared-memory buffers and `zwlr_layer_shell_v1` to display its overlay. Snapshot mode requires `zwlr_screencopy_manager_v1` version 3. A pointer and `wp_viewporter` enable panning inside the snapshot and right-click dismissal.
+
+| Compositor | Setup |
+| --- | --- |
+| Niri | Use the layer rule below on a build that supports live output and cursor capture. Niri 26.04 supports snapshots. |
+| Sway | Start with `wayloupe start --frozen`. [Sway 1.11 added the live capture protocols](https://github.com/swaywm/sway/releases/tag/1.11), which can trigger automatic live selection. Use `live #false` to keep using snapshots. |
+| Hyprland | Start with `wayloupe start --frozen`. Hyprland's [documented `no_screen_share` layer rule](https://wiki.hypr.land/0.53.0/configuring/window-rules/#layer-rules) blacks out the layer. Wayloupe needs to see the desktop underneath it. |
+| Other Wayland compositors | Use snapshots if the required protocols are available. Live capture also needs the compositor to omit the `wayloupe` layer from the captured scene. |
+
+Snapshot startup and PNG export were verified in headless Sway 1.12 and nested Hyprland 0.57.0.
+
+Automatic selection checks the advertised protocols and pointer availability. Wayland provides no standard way for Wayloupe to detect whether its overlay is excluded from capture. If the lens shows its own image or a black patch, use `--frozen` for that launch or set `live #false` in KDL.
+
+### Set up live capture in Niri
 
 Run a Niri build with output and cursor support for `ext-image-copy-capture-v1` and layer hiding for direct screen capture. The Niri 26.04 release supports Wayloupe snapshots and rejects the hide rule below. An upstream build can still report `26.04` in its version string, so check the revision and validate the rule. The integration suite uses revision `531038d81871ab68c5d279156333ff52bee4df4b`.
 
@@ -24,7 +39,7 @@ layer-rule {
 }
 ```
 
-Validate with the same compatible Niri binary you’ll run for the desktop session. If validation rejects `kind`, keep using snapshot mode until you switch builds.
+Validate with the same compatible Niri binary you’ll run for the desktop session. If validation rejects `kind`, use `--frozen` or set `live #false` until you switch builds. Wayloupe detects the capture protocols at launch and relies on the configured Niri rule to exclude its overlay.
 
 ```sh
 niri validate -c "${XDG_CONFIG_HOME:-$HOME/.config}/niri/config.kdl"
@@ -33,7 +48,6 @@ niri validate -c "${XDG_CONFIG_HOME:-$HOME/.config}/niri/config.kdl"
 Then put the following in `$XDG_CONFIG_HOME/wayloupe/config.kdl` or `~/.config/wayloupe/config.kdl` when `XDG_CONFIG_HOME` is unset.
 
 ```kdl
-live #true
 mode "lens"
 zoom 1.25
 zoom-step 0.5
@@ -42,7 +56,7 @@ lens-shape "round"
 indicator "top-right"
 ```
 
-Once the compatible compositor and hide rule are active, `live #true` makes the existing launch shortcuts and plain `wayloupe start` start live. Meta+Ctrl+right-click then pauses or resumes capture in the same session. Use `--frozen` when you want a one-shot snapshot or `--start-paused` when you want to hold the first live frame and resume later.
+Omit the `live` setting for automatic selection. Set `live #false` to always start with a snapshot, or `live #true` to require live capture. The `--frozen` and `--overlay-hidden` flags override that setting for one launch. Use `--start-paused` to require live capture and hold its first frame.
 
 ### Example Niri keybindings
 
@@ -59,8 +73,8 @@ Mod+Ctrl+MouseMiddle hotkey-overlay-title="Reset screen zoom" { spawn-sh "~/.loc
 Mod+Ctrl+MouseLeft hotkey-overlay-title="Toggle magnifier spotlight" { spawn-sh "~/.local/bin/wayloupe spotlight"; }
 Mod+Ctrl+MouseRight hotkey-overlay-title="Toggle magnifier freeze" { spawn-sh "~/.local/bin/wayloupe freeze"; }
 Mod+Ctrl+BackSpace hotkey-overlay-title="Close screen magnifier" { spawn-sh "~/.local/bin/wayloupe stop"; }
-Mod+Ctrl+F12 hotkey-overlay-title="Fullscreen magnifier" {
-    spawn-sh "~/.local/bin/wayloupe mode fullscreen 2>/dev/null || exec ~/.local/bin/wayloupe start --mode fullscreen";
+Mod+Ctrl+F12 repeat=false hotkey-overlay-title="Toggle fullscreen magnifier" {
+    spawn-sh "~/.local/bin/wayloupe mode toggle 2>/dev/null || exec ~/.local/bin/wayloupe start --mode fullscreen";
 }
 ```
 
@@ -99,20 +113,28 @@ Size changes by 32 logical pixels unless you supply a step. The value is the dia
 
 ### Optional configuration
 
-Wayloupe looks for `$XDG_CONFIG_HOME/wayloupe/config.kdl`, or `~/.config/wayloupe/config.kdl` if `XDG_CONFIG_HOME` is unset. Use `start --config PATH` to select a file or `start --no-config` to use defaults and explicit flags. Startup flags override values in the file.
+Wayloupe reads `$XDG_CONFIG_HOME/wayloupe/config.kdl` when `XDG_CONFIG_HOME` is an absolute path. Otherwise it uses `~/.config/wayloupe/config.kdl`. A missing default file is fine. Use `wayloupe start --config PATH` to read a specific file or `wayloupe start --no-config` to skip the file. Explicit startup flags override corresponding file settings.
+
+Each setting takes one positional value and can appear once. Omitted settings use the defaults below. Wayloupe reports an error for unknown settings or invalid values.
+
+| KDL option | Default | Accepted values and effect | CLI override |
+| --- | --- | --- | --- |
+| `mode` | `"lens"` | `"lens"` opens a local magnifier. `"fullscreen"` magnifies the active output. | `--mode` |
+| `zoom` | `2` | Number from 1 to 10 inclusive. Sets the initial magnification factor. | `--zoom` |
+| `zoom-step` | `0.5` | Number greater than 0 and at most 9. Sets the increment for `zoom in` and `zoom out` when no amount is given. | `--zoom-step` |
+| `lens-size` | `384` | Integer from 64 to 1024 logical pixels. Sets the diameter, side, or long side for the chosen shape. | `--lens-size` |
+| `lens-shape` | `"round"` | `"round"`, `"square"`, `"horizontal"`, or `"vertical"`. | `--lens-shape` |
+| `indicator` | `"off"` | `"off"`, `"top-left"`, `"top-right"`, `"bottom-left"`, or `"bottom-right"`. Shows the zoom level on the display and stays out of exported PNGs. | `--indicator` |
+| `live` | Automatic when omitted | `#true` requires live capture. `#false` forces a single frozen snapshot. | `--overlay-hidden` or `--frozen` |
+
+For example, this opens a 2× snapshot with the zoom level in the top-right corner.
 
 ```kdl
-mode "lens"
 zoom 2
-zoom-step 0.5
-lens-size 384
-lens-shape "round"
 indicator "top-right"
 live #false
 ```
 
-`--lens-size` and `--lens-shape` override the corresponding KDL settings at startup.
-
-The indicator defaults to `off`. Choose `top-left`, `top-right`, `bottom-left`, or `bottom-right` in the file or with `--indicator`. It shows the current zoom and stays out of exported PNGs. Set `live #true` once the Niri hide rule is in place, or start with `--overlay-hidden` for a single live session. Use `--frozen` to override a live setting.
+`--start-paused` is a CLI-only option. It requires live capture, holds the first frame, and lets `wayloupe freeze` resume capture.
 
 The lens resamples only its visible area. Fullscreen uses Wayland viewporter when available so the compositor scales a small cropped buffer. PNG export applies the same crop with bilinear scaling on this path. Capture uses shared memory, so it still involves a GPU-to-CPU readback on GPU-backed compositors.

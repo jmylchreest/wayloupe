@@ -288,7 +288,7 @@ pub fn run(listener: UnixListener, options: crate::settings::Options) -> Result<
         lens_shape,
         zoom,
         zoom_step,
-        frozen: one_shot,
+        live,
         start_paused,
         indicator,
     } = options;
@@ -326,7 +326,7 @@ pub fn run(listener: UnixListener, options: crate::settings::Options) -> Result<
         lens_size,
         lens_shape,
         zoom,
-        one_shot,
+        one_shot: false,
         pause_first_frame: start_paused,
         frozen: false,
         dirty: true,
@@ -340,18 +340,19 @@ pub fn run(listener: UnixListener, options: crate::settings::Options) -> Result<
         "Wayland compositor must provide wl_compositor, wl_shm, and layer-shell"
     );
     ensure!(!state.outputs.is_empty(), "no Wayland outputs available");
-    if one_shot {
+    let supports_live = state.copy.is_some() && state.sources.is_some() && state.pointer.is_some();
+    if live == Some(true) || start_paused {
+        ensure!(
+            supports_live,
+            "live zoom requires output and pointer capture via ext-image-copy-capture; try --frozen"
+        );
+    }
+    state.one_shot = !live.unwrap_or(supports_live);
+    if state.one_shot {
         ensure!(
             state.legacy.is_some(),
             "the frozen view requires wlr-screencopy"
         );
-    } else {
-        ensure!(
-            state.copy.is_some() && state.sources.is_some() && state.pointer.is_some(),
-            "live zoom requires output and pointer capture via ext-image-copy-capture; try --frozen"
-        );
-    }
-    if one_shot {
         if state.viewporter.is_some() && state.pointer.is_some() {
             tracing::info!(
                 "Move the pointer to inspect the frozen snapshot. Right-click or run wayloupe stop to dismiss it."
@@ -453,11 +454,12 @@ impl State {
                     self.move_to(id, position);
                 }
             }
-            "lens" | "fullscreen" => {
-                let mode = if request == "lens" {
-                    Mode::Lens
-                } else {
-                    Mode::Fullscreen
+            "lens" | "fullscreen" | "mode toggle" => {
+                let mode = match request {
+                    "lens" => Mode::Lens,
+                    "fullscreen" => Mode::Fullscreen,
+                    _ if self.mode == Mode::Lens => Mode::Fullscreen,
+                    _ => Mode::Lens,
                 };
                 if self.mode != mode {
                     self.mode = mode;
