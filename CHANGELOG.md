@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.1.2
+
+### Fixed
+
+- Preserve the magnifier lens shape and zoom as it crosses a screen edge.
+- Both AUR packages now explicitly conflict with each other.
+
 ## 0.1.1
 
 ### Added
