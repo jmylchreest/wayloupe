@@ -644,12 +644,12 @@ fn frozen_navigation_uses_original_pixels_after_scene_disappears() {
     motion(width / 4, height / 2);
     sample(&mut process, pattern::STRIPES[0]);
     session.control(&["zoom", "set", "3"]);
-    let stripe_at_current_zoom = |process: &mut Process, expected_width| {
+    let stripe_at_current_zoom = |process: &mut Process, diameter| {
         let path = root_path.join("resize-zoom.png");
         eventually(|| {
             let (info, pixels) = session.screenshot(&path, process);
             fs::remove_file(&path).unwrap();
-            (info.width == expected_width).then(|| {
+            (info.width == diameter && info.height == diameter).then(|| {
                 let offset = ((info.height / 2 * info.width + info.width / 2 + 8) * 4) as usize;
                 pixels[offset..offset + 4].to_vec()
             })
@@ -688,6 +688,21 @@ fn frozen_navigation_uses_original_pixels_after_scene_disappears() {
     eventually(|| {
         (edge_pixel(80) == pattern::STRIPES[0] && edge_pixel(240) == pattern::LEFT).then_some(())
     });
+    motion(width / 4, height - 12);
+    let bottom = height as i16;
+    eventually(|| (edge_pixel(bottom - 50) == pattern::STRIPES[0]).then_some(()));
+    // A resize at the edge must keep the full diameter and the same magnification.
+    session.control(&["lens", "size", "set", "400"]);
+    assert_eq!(
+        stripe_at_current_zoom(&mut process, 400),
+        pattern::STRIPES[0]
+    );
+    eventually(|| {
+        (edge_pixel(bottom - 150) == pattern::STRIPES[0]
+            && edge_pixel(bottom - 240) == pattern::LEFT)
+            .then_some(())
+    });
+    session.control(&["lens", "size", "reset"]);
     session.control(&["zoom", "set", "2"]);
     motion(width * 3 / 4, height / 2);
     sample(&mut process, pattern::STRIPES[1]);

@@ -981,11 +981,12 @@ impl State {
         };
         let requested_size = Size { width, height };
         if overlay.requested_size != requested_size {
+            // Commit the new size and buffer together. The compositor can keep the same
+            // size hint when the lens already extends past the edge.
             overlay.requested_size = requested_size;
-            overlay.configured = false;
+            overlay.size = requested_size;
             overlay.layer.set_size(width, height);
-            // Keep showing the previous buffer until the new geometry is configured.
-            overlay.surface.commit();
+            self.dirty = true;
         }
         if !overlay.configured || overlay.frame_pending {
             return Ok(());
@@ -1544,7 +1545,13 @@ impl Dispatch<layer::ZwlrLayerSurfaceV1, OutputId> for State {
                 height,
             } => {
                 proxy.ack_configure(serial);
-                if width != 0 && height != 0 && overlay.size != (Size { width, height }) {
+                // A lens has an explicit size so it can extend past the output edge.
+                // The compositor may suggest only the portion that fits on screen.
+                if overlay.requested_size == Size::default()
+                    && width != 0
+                    && height != 0
+                    && overlay.size != (Size { width, height })
+                {
                     overlay.size = Size { width, height };
                     state.dirty = true;
                 }
