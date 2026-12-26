@@ -37,7 +37,7 @@ jobs:
     if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.publish && !inputs.release-tag)
     permissions:
       contents: read
-    uses: jmylchreest/gha/.github/workflows/aur.yml@b84b86cc2fabed53a24692d7ef4dc52edb685221
+    uses: jmylchreest/gha/.github/workflows/aur.yml@b84b86cc2fabed53a24692d7ef4dc52edb685221 # v1.0.0
     with:
       config: &recipes |
         packages:
@@ -57,7 +57,7 @@ jobs:
     if: inputs.release-tag != '' || (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main')
     permissions:
       contents: write
-    uses: jmylchreest/gha/.github/workflows/aur.yml@b84b86cc2fabed53a24692d7ef4dc52edb685221
+    uses: jmylchreest/gha/.github/workflows/aur.yml@b84b86cc2fabed53a24692d7ef4dc52edb685221 # v1.0.0
     with:
       config: *recipes
       packages: wayloupe wayloupe-bin
@@ -72,7 +72,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
-    uses: jmylchreest/gha/.github/workflows/aur.yml@b84b86cc2fabed53a24692d7ef4dc52edb685221
+    uses: jmylchreest/gha/.github/workflows/aur.yml@b84b86cc2fabed53a24692d7ef4dc52edb685221 # v1.0.0
     with:
       packages: wayloupe-git
       publish: true
