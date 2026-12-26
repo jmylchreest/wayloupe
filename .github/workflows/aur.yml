@@ -1,5 +1,17 @@
 name: Arch packages
 on:
+  workflow_call:
+    inputs:
+      release-tag:
+        type: string
+        required: true
+    secrets:
+      AUR_KEY:
+        required: false
+      AUR_USERNAME:
+        required: false
+      AUR_EMAIL:
+        required: false
   pull_request:
     paths:
       - 'contrib/aur/**'
@@ -25,19 +37,36 @@ jobs:
     if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.publish)
     permissions:
       contents: read
-    uses: jmylchreest/gha/.github/workflows/aur.yml@6a37f7851f5db405b9619c22e28ffa700ea405b0
+    uses: jmylchreest/gha/.github/workflows/aur.yml@c4db25e7d1b6245f9a979c297c0d65d3635f8a6c
     with:
+      config: &recipes |
+        packages:
+          wayloupe-bin:
+            description: Wayland screen magnifier with lens and fullscreen modes
+            license: MIT
+            depends: [glibc, libgcc]
+            provides: ['wayloupe={version}']
+            conflicts: [wayloupe, wayloupe-git]
+            replaces: [wayloupe<=0.1.2-2]
+            options: ['!strip', '!debug']
+            archive: wayloupe-v{version}-{arch}-unknown-linux-gnu.tar.gz
+            root: wayloupe-v{version}-{arch}-unknown-linux-gnu
+            local-license: true
+            license-name: wayloupe
+            doc-name: wayloupe
       packages: wayloupe-bin wayloupe-git
       tag: ${{ inputs.tag || 'v0.1.2' }}
   stable:
-    if: (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main')
+    if: inputs.release-tag != '' || (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main')
     permissions:
       contents: write
-    uses: jmylchreest/gha/.github/workflows/aur.yml@6a37f7851f5db405b9619c22e28ffa700ea405b0
+    uses: jmylchreest/gha/.github/workflows/aur.yml@c4db25e7d1b6245f9a979c297c0d65d3635f8a6c
     with:
+      config: *recipes
       packages: wayloupe-bin
-      tag: ${{ inputs.tag || github.ref_name }}
+      tag: ${{ inputs.release-tag || inputs.tag }}
       publish: true
+      extra-recipes: wayloupe-git
     secrets:
       aur_key: ${{ secrets.AUR_KEY }}
       author: ${{ secrets.AUR_USERNAME }}
@@ -46,7 +75,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
-    uses: jmylchreest/gha/.github/workflows/aur.yml@6a37f7851f5db405b9619c22e28ffa700ea405b0
+    uses: jmylchreest/gha/.github/workflows/aur.yml@c4db25e7d1b6245f9a979c297c0d65d3635f8a6c
     with:
       packages: wayloupe-git
       publish: true
