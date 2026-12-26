@@ -98,7 +98,7 @@ jobs:
     needs: publish
     permissions:
       contents: read
-    uses: jmylchreest/gha/.github/workflows/aur.yml@d94c78e59088474081882a40273000530b35b246
+    uses: jmylchreest/gha/.github/workflows/aur.yml@d0b073dd993b21674dfc673e76d98ed2131a96d9
     with:
       packages: wayloupe-bin
       tag: ${{ inputs.tag || github.ref_name }}
