@@ -1,0 +1,13 @@
+[packages.wayloupe-bin]
+description = "Wayland screen magnifier with lens and fullscreen modes"
+license = "MIT"
+depends = ["glibc", "libgcc"]
+provides = ["wayloupe={version}"]
+conflicts = ["wayloupe", "wayloupe-git"]
+replaces = ["wayloupe<=0.1.2-2"]
+options = ["!strip", "!debug"]
+archive = "wayloupe-v{version}-{arch}-unknown-linux-gnu.tar.gz"
+root = "wayloupe-v{version}-{arch}-unknown-linux-gnu"
+local-license = true
+license-name = "wayloupe"
+doc-name = "wayloupe"

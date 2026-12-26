@@ -1,5 +1,5 @@
 pkgbase = wayloupe-git
-	pkgdesc = A Wayland screen magnifier with lens and fullscreen modes (git build)
+	pkgdesc = Wayland screen magnifier with lens and fullscreen modes
 	pkgver = 0.1.3dev1
 	pkgrel = 1
 	url = https://github.com/jmylchreest/wayloupe
