@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- The `wayloupe` AUR package now builds from the tagged source. Choose `wayloupe-bin` for the prebuilt binary or `wayloupe-git` to track the main branch.
+- Refresh the Rust dependencies for system calls, tracing and PNG compression.
+
 ## 0.1.2
 
 ### Fixed
