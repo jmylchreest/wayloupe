@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.3
+
 ### Changed
 
 - The `wayloupe` AUR package now builds from the tagged source. Choose `wayloupe-bin` for the prebuilt binary or `wayloupe-git` to track the main branch.
