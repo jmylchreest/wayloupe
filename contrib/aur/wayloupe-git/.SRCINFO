@@ -11,6 +11,7 @@ pkgbase = wayloupe-git
 	depends = libgcc
 	provides = wayloupe=0.1.1.r0.g30107d9
 	conflicts = wayloupe
+	conflicts = wayloupe-bin
 	source = git+https://github.com/jmylchreest/wayloupe.git
 	source = LICENSE
 	sha256sums = SKIP

@@ -8,14 +8,24 @@ license=('MIT')
 depends=('glibc' 'libgcc')
 makedepends=('cargo' 'git')
 provides=("wayloupe=$pkgver")
-conflicts=('wayloupe')
+conflicts=('wayloupe' 'wayloupe-bin')
 source=("git+$url.git" LICENSE)
 sha256sums=('SKIP' 'da106d17d8b5f2bf746fc85325502fbb2f5d71698448dbfbeab28dfaa9c129eb')
 
 pkgver() {
-    cd "$srcdir/wayloupe"
-    git describe --tags --long --match 'v[0-9]*' --abbrev=7 |
-        sed -E 's/^v//; s/-([0-9]+)-(g[0-9a-f]+)$/.r\1.\2/'
+    cd "$srcdir/wayloupe" || return 1
+    local desc count
+    if desc=$(git describe --tags --long --match 'v[0-9]*.[0-9]*.[0-9]*' --exclude '*-*' --exclude '*+*' 2>/dev/null); then
+        [[ $desc =~ ^v([0-9]+)[.]([0-9]+)[.]([0-9]+)-([0-9]+)-g[0-9a-f]+$ ]] || return 1
+        count=${BASH_REMATCH[4]}
+        if (( count == 0 )); then
+            printf '%s.%s.%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}"
+        else
+            printf '%s.%s.%sdev%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "$((BASH_REMATCH[3] + 1))" "$count"
+        fi
+    else
+        printf '0.0.1dev%s\n' "$(git rev-list --count HEAD)"
+    fi
 }
 
 prepare() {

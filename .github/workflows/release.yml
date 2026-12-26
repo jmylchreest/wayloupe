@@ -96,10 +96,14 @@ jobs:
 
   aur:
     needs: publish
-    uses: ./.github/workflows/aur.yml
+    permissions:
+      contents: read
+    uses: jmylchreest/gha/.github/workflows/aur.yml@d94c78e59088474081882a40273000530b35b246
     with:
+      packages: wayloupe-bin
       tag: ${{ inputs.tag || github.ref_name }}
+      publish: true
     secrets:
-      AUR_USERNAME: ${{ secrets.AUR_USERNAME }}
-      AUR_EMAIL: ${{ secrets.AUR_EMAIL }}
-      AUR_KEY: ${{ secrets.AUR_KEY }}
+      aur_key: ${{ secrets.AUR_KEY }}
+      author: ${{ secrets.AUR_USERNAME }}
+      email: ${{ secrets.AUR_EMAIL }}
