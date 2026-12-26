@@ -100,7 +100,7 @@ jobs:
       contents: write
     uses: ./.github/workflows/aur.yml
     with:
-      release-tag: ${{ github.ref_name }}
+      release-tag: ${{ inputs.tag || github.ref_name }}
     secrets:
       AUR_KEY: ${{ secrets.AUR_KEY }}
       AUR_USERNAME: ${{ secrets.AUR_USERNAME }}

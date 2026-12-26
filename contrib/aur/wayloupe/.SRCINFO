@@ -1,0 +1,16 @@
+pkgbase = wayloupe
+	pkgdesc = Wayland screen magnifier with lens and fullscreen modes
+	pkgver = 0.1.2
+	pkgrel = 3
+	url = https://github.com/jmylchreest/wayloupe
+	arch = x86_64
+	license = MIT
+	makedepends = cargo
+	depends = glibc
+	depends = libgcc
+	conflicts = wayloupe-bin
+	conflicts = wayloupe-git
+	source = wayloupe-0.1.2.tar.gz::https://github.com/jmylchreest/wayloupe/archive/refs/tags/v0.1.2.tar.gz
+	sha256sums = be9f9c66d25eafe5d711d44ce9eb2fc273c69a19935e36a5fd96f99f7b547c04
+
+pkgname = wayloupe

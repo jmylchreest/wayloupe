@@ -34,7 +34,7 @@ permissions:
   contents: read
 jobs:
   preview:
-    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.publish)
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.publish && !inputs.release-tag)
     permissions:
       contents: read
     uses: jmylchreest/gha/.github/workflows/aur.yml@b84b86cc2fabed53a24692d7ef4dc52edb685221
@@ -46,13 +46,12 @@ jobs:
             license: MIT
             depends: [glibc, libgcc]
             conflicts: [wayloupe, wayloupe-git]
-            replaces: [wayloupe<=0.1.2-2]
             options: ['!strip', '!debug']
             archive: wayloupe-v{version}-{arch}-unknown-linux-gnu.tar.gz
             local-license: true
             license-name: wayloupe
             doc-name: wayloupe
-      packages: wayloupe-bin wayloupe-git
+      packages: wayloupe wayloupe-bin wayloupe-git
       tag: ${{ inputs.tag || 'v0.1.2' }}
   stable:
     if: inputs.release-tag != '' || (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main')
@@ -61,7 +60,7 @@ jobs:
     uses: jmylchreest/gha/.github/workflows/aur.yml@b84b86cc2fabed53a24692d7ef4dc52edb685221
     with:
       config: *recipes
-      packages: wayloupe-bin
+      packages: wayloupe wayloupe-bin
       tag: ${{ inputs.release-tag || inputs.tag }}
       publish: true
       extra-recipes: wayloupe-git

@@ -15,7 +15,15 @@ cargo install --locked --path crates/wayloupe
 wayloupe start
 ```
 
-On Arch Linux x86-64, run `makepkg -si` from [contrib/aur/wayloupe-bin](contrib/aur/wayloupe-bin) to install the published release binary, or from [contrib/aur/wayloupe-git](contrib/aur/wayloupe-git) to build the latest upstream commit. After the AUR rename, switch from the old binary package with `paru -S wayloupe-bin`. Both packages install `/usr/bin/wayloupe`.
+On Arch Linux x86-64, choose one AUR package. All three install `/usr/bin/wayloupe`.
+
+| Install | What you get |
+| --- | --- |
+| `paru -S wayloupe` | Build the [stable release](contrib/aur/wayloupe/PKGBUILD) from source |
+| `paru -S wayloupe-bin` | Install the prebuilt release binary |
+| `paru -S wayloupe-git` | Build the [latest commit](contrib/aur/wayloupe-git/PKGBUILD) from Git |
+
+Through `0.1.2-2`, `wayloupe` installed the prebuilt binary. From `0.1.2-3`, upgrading it builds from source. To keep using prebuilt releases, switch explicitly with `paru -S wayloupe-bin`.
 
 Wayloupe uses live capture when the running compositor supports output and cursor capture. In live mode, the magnifier follows the pointer across monitors. When those protocols are unavailable, Wayloupe opens a frozen snapshot of a single output. Right-click to close a snapshot, or run `wayloupe stop`.
 
