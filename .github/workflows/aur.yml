@@ -37,7 +37,7 @@ jobs:
     if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.publish)
     permissions:
       contents: read
-    uses: jmylchreest/gha/.github/workflows/aur.yml@c4db25e7d1b6245f9a979c297c0d65d3635f8a6c
+    uses: jmylchreest/gha/.github/workflows/aur.yml@b84b86cc2fabed53a24692d7ef4dc52edb685221
     with:
       config: &recipes |
         packages:
@@ -45,12 +45,10 @@ jobs:
             description: Wayland screen magnifier with lens and fullscreen modes
             license: MIT
             depends: [glibc, libgcc]
-            provides: ['wayloupe={version}']
             conflicts: [wayloupe, wayloupe-git]
             replaces: [wayloupe<=0.1.2-2]
             options: ['!strip', '!debug']
             archive: wayloupe-v{version}-{arch}-unknown-linux-gnu.tar.gz
-            root: wayloupe-v{version}-{arch}-unknown-linux-gnu
             local-license: true
             license-name: wayloupe
             doc-name: wayloupe
@@ -60,7 +58,7 @@ jobs:
     if: inputs.release-tag != '' || (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main')
     permissions:
       contents: write
-    uses: jmylchreest/gha/.github/workflows/aur.yml@c4db25e7d1b6245f9a979c297c0d65d3635f8a6c
+    uses: jmylchreest/gha/.github/workflows/aur.yml@b84b86cc2fabed53a24692d7ef4dc52edb685221
     with:
       config: *recipes
       packages: wayloupe-bin
@@ -75,7 +73,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
-    uses: jmylchreest/gha/.github/workflows/aur.yml@c4db25e7d1b6245f9a979c297c0d65d3635f8a6c
+    uses: jmylchreest/gha/.github/workflows/aur.yml@b84b86cc2fabed53a24692d7ef4dc52edb685221
     with:
       packages: wayloupe-git
       publish: true
